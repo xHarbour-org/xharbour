@@ -1,9 +1,7 @@
-xharbour (1.3.2) unstable; urgency=low
+xharbour (1.3.2-1) unstable; urgency=low
+  * Updated to current Debian 13
+ -- Valerio Messina <efa@iol.it>  Tue, 08 Dec 2026 10:00:00 +0200
 
+xharbour (1.2.1-1) unstable; urgency=low
   * Initial release.
-
- -- root <root@luizr>  Fri,  5 Sep 2003 10:09:00 -0300
-
-Local variables:
-mode: debian-changelog
-End:
+ -- Luiz Rafael Culik Guimaraes <luiz@xharbour.com.br>  Fri, 05 Sep 2003 10:09:00 -0300

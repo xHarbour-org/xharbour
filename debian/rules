@@ -9,12 +9,14 @@ export DH_VERBOSE=1
 export _DEFAULT_BIN_DIR=/usr/bin
 export _DEFAULT_INC_DIR=/usr/include/xharbour
 export _DEFAULT_LIB_DIR=/usr/lib/xharbour
-export INSTDIR=$(CURDIR)/debian/tmp/usr
+
+export DEBDIR=$(CURDIR)/debian
+export HB_ETC_DIR=$(DEBDIR)/tmp/etc
+export INSTDIR=$(DEBDIR)/tmp/usr
 export HB_BIN_INSTALL=$(INSTDIR)/bin
-export HB_LIB_INSTALL=$(INSTDIR)/lib/xharbour
 export HB_INC_INSTALL=$(INSTDIR)/include/xharbour
-export HB_ETC_DIR=$(CURDIR)/debian/xharbour/etc
-export HB_DOC_INSTALL=$(CURDIR)/debian/xharbour/usr/share/doc
+export HB_LIB_INSTALL=$(INSTDIR)/lib/xharbour
+export HB_DOC_INSTALL=$(INSTDIR)/share/doc
 
 CFLAGS = -Wall -g
 
@@ -30,6 +32,14 @@ endif
 build: build-stamp
 
 build-stamp:
+	@echo "CURDIR        : $(CURDIR)"
+	@echo "DEBDIR        : $(DEBDIR)"
+	@echo "INSTDIR       : $(INSTDIR)"
+	@echo "HB_BIN_INSTALL: $(HB_BIN_INSTALL)"
+	@echo "HB_LIB_INSTALL: $(HB_LIB_INSTALL)"
+	@echo "HB_INC_INSTALL: $(HB_INC_INSTALL)"
+	@echo "HB_ETC_DIR    : $(HB_ETC_DIR)"
+	@echo "HB_DOC_INSTALL: $(HB_DOC_INSTALL)"
 	mkdir -p $(INSTDIR)
 	mkdir -p $(HB_BIN_INSTALL)
 	mkdir -p $(HB_LIB_INSTALL)
@@ -39,6 +49,7 @@ build-stamp:
 	mkdir -p $(HB_DOC_INSTALL)/xharbour/es	
 	mkdir -p $(HB_ETC_DIR)/default
 	mkdir -p $(HB_ETC_DIR)/harbour
+	#tree $(DEBDIR)/tmp
 	dh_testdir
 
 	bash make_gnu.sh
@@ -52,23 +63,31 @@ clean:
 
 	-bash make_gnu.sh clean
 
-	dh_clean 
+	dh_clean
 
 install: build
 	dh_testdir
 	dh_testroot
-	dh_clean -k 
-	dh_installdirs
+	#tree $(DEBDIR)/tmp
+	#dh_clean -k   # delete debian/tmp and debian/xharbour
+	#mkdir -p $(HB_ETC_DIR)/default
+	#mkdir -p $(HB_ETC_DIR)/harbour
+	#mkdir -p $(HB_DOC_INSTALL)/xharbour/en
+	#mkdir -p $(HB_DOC_INSTALL)/xharbour/es
+	#ls -l $(DEBDIR)
+	dh_installdirs   # install to debian/xharbour
 
 	bash make_gnu.sh install
-	install -m777 debian/harb.sh $(HB_ETC_DIR)/default/harb.sh
+	install -m777 debian/harb.sh                  $(HB_ETC_DIR)/default/harb.sh
 	install -m777 source/rtl/gtcrs/hb-charmap.def $(HB_ETC_DIR)/harbour
 	install -m644 doc/en/*.txt $(HB_DOC_INSTALL)/xharbour/en
 	install -m644 doc/es/*.txt $(HB_DOC_INSTALL)/xharbour/es
-	install -m644 doc/*.txt $(HB_DOC_INSTALL)/xharbour
+	install -m644 doc/*.txt    $(HB_DOC_INSTALL)/xharbour
 	
 	chmod 777 $(HB_ETC_DIR)/default/harb.sh
-
+	#ls -l $(DEBDIR)
+	#tree $(DEBDIR)/xharbour
+	cp -a $(CURDIR)/debian/tmp/* $(CURDIR)/debian/xharbour
 
 # Build architecture-independent files here.
 binary-indep: build install
@@ -76,6 +95,7 @@ binary-indep: build install
 
 # Build architecture-dependent files here.
 binary-arch: build install
+	@echo Now install to debian/xharbour
 	dh_testdir
 	dh_testroot
 	dh_installchangelogs ChangeLog
@@ -93,6 +113,7 @@ binary-arch: build install
 	dh_gencontrol
 	dh_md5sums
 	dh_builddeb
+	#dh_clean -k   # delete debian/tmp and debian/xharbour
 
 binary: binary-indep binary-arch
 .PHONY: build clean binary-indep binary-arch binary install configure

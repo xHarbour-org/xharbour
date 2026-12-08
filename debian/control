@@ -1,17 +1,20 @@
 Source: xharbour
 Section: devel
 Priority: optional
-Maintainer: Luiz Rafael Culik Guimaraes <luiz at xharbour.com.br>
-Build-Depends: debhelper (>= 4.0.0), debhelper-compat (= 11), bison, libncurses-dev, libgpm-dev, libslang2-dev, gcc
-Standards-Version: 3.6.1
+Maintainer: Valerio Messina <efa@iol.it>
+Build-Depends: debhelper (>= 4.0.0), debhelper-compat (= 12), build-essential, pkgconf, bison, libncurses-dev, libgpm-dev, libslang2-dev, libx11-dev
+Standards-Version: 3.9.4
 
 Package: xharbour
-Architecture: any
-Depends: ${shlibs:Depends}
+Version: 1.3.2-1
+Architecture: amd64
+Depends: build-essential, pkgconf, libc6 (>= 2.38), libncurses6 (>= 6), libncurses-dev, libgpm2 (>= 1.20.7), libgpm-dev, libslang2 (>= 2.2.4), libslang2-dev, libtinfo6 (>= 6), libx11-6, libx11-dev
+Installed-Size: 60748
+Homepage: http://www.xharbour.org/
 Description: Compiler for the xBase superset language often referred to as Clipper
  Free software Clipper compatible compiler
  XHarbour is a CA-Clipper compatible compiler for multiple platforms. This
  package includes a compiler, pre-processor, header files, virtual machine
  and documentation.
- See README.DEB in the documentation directory for information specific to
+ See README.Debian in the documentation directory for information specific to
  this DEB distribution.
