@@ -1,0 +1,24 @@
+xharbour for Debian:
+--------------------
+Binaries: http://www.xharbour.org/
+Sources: https://github.com/xHarbour-org/xharbour
+
+Notes regarding the Package:
+----------------------------
+* Release 1.3.2 2026/12/08
+- On Debian 13, github sources can be compiled and installed as so:
+  1) set PREFIX to the desired install path, somewhere like / or /opt/xharbour
+  2) run "buildxbuilder.sh"
+  3) set the env variable HB_INSTALL_PREFIX accordingly
+  4) to build a single PRG file, use the script "debian/harb.sh"
+- A .deb package can be generated with "make_deb13.sh", than can be installed with
+  "sudo dpkg -i xharbour_1.3.2-1_amd64.deb", then use /etc/default/harb.sh to build
+- The script "make_tgz.sh" build sources, and generate "xharbour-1.3.2-linux.inst.sh"
+  an hybrid script with embedded binaries, use "xharbour-1.3.2-linux.inst.sh --extract"
+  to extract "xharbour-1.3.2-linux.bin.tar.gz" and untar where you want. As alternative
+  "sudo xharbour-1.3.2-linux.inst.sh" will install in /usr and /etc
+  then set the env variable HB_INSTALL_PREFIX accordingly
+Valerio Messina efa@iol.it
+
+* Initial release
+Luiz Rafael Culik Guimaraes <luiz@xharbour.com.br>, Fri,  5 Sep 2003 10:09:00 -0300

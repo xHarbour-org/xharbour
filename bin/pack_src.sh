@@ -14,10 +14,12 @@ else
   hb_rootdir="${hb_rootdir}/.."
   hb_archopt="-C $hb_rootdir $hb_archopt"
 fi
+echo "hb_rootdir:${hb_rootdir}"
 . ${hb_rootdir}/bin/hb-func.sh
 
 hb_ver=`get_hbver ${hb_rootdir}`
 hb_filename="xharbour-${hb_ver}.src${hb_ext}"
+echo "hb_filename:$hb_filename"
 [ -f $hb_filename ] && rm -f $hb_filename
 
 #[ -z "$TZ" ] && export TZ=PST8PDT
@@ -124,7 +126,6 @@ $hb_collect source/rdd/dbfcdx/*.prg
 $hb_collect source/rdd/bmdbfcdx/Makefile
 $hb_collect source/rdd/bmdbfcdx/*.[ch]
 $hb_collect source/rdd/bmdbfcdx/*.prg
-
 
 # SOURCE\RDD\DBFNSX
 $hb_collect source/rdd/dbfnsx/Makefile
@@ -318,7 +319,7 @@ $hb_collect utils/hbmake/*.prg
 $hb_collect utils/hbmake/*.[ch]
 
 # UTILS\XBSCRIPT
-$hb_collect utils/xbscript/Makefile
+#$hb_collect utils/xbscript/Makefile
 $hb_collect utils/xbscript/*.ch
 $hb_collect utils/xbscript/*.prg
 $hb_collect utils/xbscript/*.src
@@ -370,7 +371,7 @@ $hb_collect contrib/libnf/*.ch
 $hb_collect contrib/libnf/include/*.h
 $hb_collect contrib/libnf/include/*.ch
 
-#contrib\sqlite3 
+# contrib\sqlite3
 $hb_collect contrib/hbsqlit3/Makefile
 $hb_collect contrib/hbsqlit3/config.h
 $hb_collect contrib/hbsqlit3/sqlite3.c
@@ -383,8 +384,8 @@ $hb_collect contrib/hbsqlit3/tests/blob.prg
 $hb_collect contrib/hbsqlit3/tests/pngtest.png
 $hb_collect contrib/hbsqlit3/tests/sqlite3.ch
 $hb_collect contrib/hbsqlit3/tests/sqlite3_test.prg
-  
-#contrib\hbcairo
+
+# contrib\hbcairo
 $hb_collect contrib/hbcairo/Makefile
 $hb_collect contrib/hbcairo/tests
 $hb_collect contrib/hbcairo/context.c
@@ -405,7 +406,8 @@ $hb_collect contrib/hbcairo/tests/glyphdbg.prg
 $hb_collect contrib/hbcairo/tests/hellow.prg
 $hb_collect contrib/hbcairo/tests/lightning.prg
 $hb_collect contrib/hbcairo/tests/table.prg
-#contrib\hbzebra
+
+# contrib\hbzebra
 $hb_collect contrib/hbzebra/Makefile
 $hb_collect contrib/hbzebra/tests
 $hb_collect contrib/hbzebra/codabar.c
@@ -426,7 +428,7 @@ $hb_collect contrib/hbzebra/qrcode.c
 $hb_collect contrib/hbzebra/tests/testcair.prg
 $hb_collect contrib/hbzebra/tests/testhpdf.prg
 
-#contrib/hbbz2
+# contrib/hbbz2
 $hb_collect contrib/hbbz2/Makefile
 $hb_collect contrib/hbbz2/tests
 $hb_collect contrib/hbbz2/blocksor.c
@@ -442,8 +444,7 @@ $hb_collect contrib/hbbz2/huffman.c
 $hb_collect contrib/hbbz2/randtabl.c
 $hb_collect contrib/hbbz2/tests/test.prg
 
-
-#contrib/hblzf
+# contrib/hblzf
 $hb_collect contrib/hblzf/Makefile
 $hb_collect contrib/hblzf/tests
 $hb_collect contrib/hblzf/core.c
@@ -455,9 +456,8 @@ $hb_collect contrib/hblzf/lzf_c.c
 $hb_collect contrib/hblzf/lzf_d.c
 $hb_collect contrib/hblzf/tests/test.prg
 $hb_collect contrib/hblzf/tests/test2.prg
- 
 
-#contrib/hbmlzo
+# contrib/hbmlzo
 $hb_collect contrib/hbmlzo/Makefile
 $hb_collect contrib/hbmlzo/tests
 $hb_collect contrib/hbmlzo/core.c
@@ -468,7 +468,7 @@ $hb_collect contrib/hbmlzo/minilzo.c
 $hb_collect contrib/hbmlzo/minilzo.h
 $hb_collect contrib/hbmlzo/tests/test.prg
 
-#contrib/hbexpat
+# contrib/hbexpat
 $hb_collect contrib/hbexpat/Makefile
 $hb_collect contrib/hbexpat/amigacon.h
 $hb_collect contrib/hbexpat/ascii.h
@@ -500,51 +500,58 @@ $hb_collect contrib/hbexpat/tests
 $hb_collect contrib/hbexpat/tests/test.prg
 $hb_collect contrib/hbexpat/tests/test.xml
 
-#contrib/hbmagic
+# contrib/hbmagic
 $hb_collect contrib/hbmagic/Makefile
 $hb_collect contrib/hbmagic/core.c
 $hb_collect contrib/hbmagic/hbmagic.ch
 $hb_collect contrib/hbmagic/hbmagis.prg
 $hb_collect contrib/hbmagic/tests
 $hb_collect contrib/hbmagic/tests/hbmagit.prg
-#contrib/curl
+
+# contrib/curl
 $hb_collect contrib/hbcurl/*.[ch]
 $hb_collect contrib/hbcurl/*.ch
 $hb_collect contrib/hbcurl/Makefile
 
-#config/tiff
+# config/tiff
 $hb_collect contrib/tiff/*.[ch]
 $hb_collect contrib/tiff/*.c
 $hb_collect contrib/tiff/*.h
 $hb_collect contrib/tiff/Makefile
-#jpeg
+
+# contrib/jpeg
 $hb_collect contrib/jpeg/*.[ch]
 $hb_collect contrib/jpeg/*.c
 $hb_collect contrib/jpeg/*.h
 $hb_collect contrib/jpeg/Makefile
-#png
+
+# contrib/png
 $hb_collect contrib/png/*.[ch]
 $hb_collect contrib/png/*.c
 $hb_collect contrib/png/*.h
 $hb_collect contrib/png/Makefile
-#rddsql
+
+# contrib/rddsql
 $hb_collect contrib/rddsql/hbrddsql.ch
 $hb_collect contrib/rddsql/*.c
 $hb_collect contrib/rddsql/hbrddsql.h
-$hb_collect contrib/rddsql/Makefile
-#hbhpdf
+#$hb_collect contrib/rddsql/Makefile
+
+# contrib/hbhpdf
 $hb_collect contrib/hbhpdf/*.[ch]
 $hb_collect contrib/hbhpdf/*.c
 $hb_collect contrib/hbhpdf/*.h
 $hb_collect contrib/hbhpdf/Makefile
-#sddodbc
+
+# contrib/sddodbc
 $hb_collect contrib/sddodbc/*.[ch]
 $hb_collect contrib/sddodbc/*.c
 $hb_collect contrib/sddodbc/*.h
-$hb_collect contrib/sddodbc/Makefile
+#$hb_collect contrib/sddodbc/Makefile
 
 }
 
 hb_flst=`cd "$hb_rootdir";hb_collect_all|grep -v "[*?[]"`
 
+echo "$hb_archbin $hb_archopt $hb_filename hb_flst"
 $hb_archbin $hb_archopt $hb_filename $hb_flst

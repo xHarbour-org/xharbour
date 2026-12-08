@@ -1,11 +1,9 @@
 usr/bin
-usr/sbin
-usr/lib
 usr/include
 usr/include/xharbour
+usr/lib
 usr/lib/xharbour
 etc
-etc/profile.d
 etc/harbour
 etc/default
 usr/share/doc/xharbour

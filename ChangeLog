@@ -8,6 +8,38 @@
    2002-12-01 23:12 UTC+0100 Foo Bar <foo.bar@foobar.org>
 */
 
+2026-12-08 10:00 UTC+0200 Valerio Messina <efa@iol.it>
+  Fix for Debian packaging
+  * make_deb13.sh
+    ! libncurses5 ==> libncurses6:amd64
+    ! some typos
+    ! made executable
+  * bin/pack_src.sh
+    ! let build src pkg with no WARN
+    ! show variables
+  * debian/rules:
+    ! changed path of env vars: HB_ETC_DIR
+    ! changed path of env vars: HB_DOC_INSTALL
+    ! show variables
+    ! commented #dh_clean -k
+    ! added cp -a $(CURDIR)/debian/tmp/* $(CURDIR)/debian/xharbour
+  * debian/README.debian
+    ! added notes on current package with build and use notes
+  * debian/changelog
+    ! added new release for Debian 13
+  * debian/control
+    ! updated to current Debian specifications
+  * debian/copyright
+    ! updated to current Debian specifications
+  * debian/dirs
+    ! removed empty usr/sbin, etc/profile.d
+  * debain/files
+    ! added xharbour-dbgsym_1.3.2_amd64.deb
+  * debian/harb.sh
+    ! updated with needed steps to build a PRG file
+  * make_mingw64.sh
+    ! made executable
+
 2026-11-22 23:30 UTC+0200 Valerio Messina <efa@iol.it>
   Let build xharbour as static library .a too:
   * bin/postinst.sh
