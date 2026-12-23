@@ -9,7 +9,9 @@
 */
 
 2026-12-23 10:00 UTC+0100 Gianfranco Costamagna <locutusofborg@debian.org>
-  * include/hbapifs.h * src/rdd/wacore.c * src/rtl/filebuf.c
+  * include/hbapifs.h
+  * src/rdd/wacore.c
+  * src/rtl/filebuf.c
     * Fixed locking mechanism for SMB related networks and Linux kernel >= 5.5
     * Removed old HB_USE_BSDLOCKS implementation, now broken on Linux too Closes:
       https://github.com/harbour/core/issues/388 issue: #338
