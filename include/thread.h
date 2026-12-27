@@ -317,15 +317,16 @@ extern PPVOID hb_dwCurrentStack;
 
    #define HB_CRITICAL_T               pthread_mutex_t
 
-#ifdef HB_OS_DARWIN
-   /* Darwin 7.0.0 has only pthread_mutexattr_settype() */
+#if defined( HB_OS_DARWIN ) || defined( HB_OS_LINUX )
+   /* Darwin 7.0.0 has only pthread_mutexattr_settype(),
+      current glibc does not let link pthread_mutexattr_setkind_np() */
    #define pthread_mutexattr_setkind_np pthread_mutexattr_settype
 #else
 
    #ifdef HB_OS_HPUX
    #define pthread_mutexattr_setkind_np pthread_mutexattr_settype
    #else
-   /* ODD: this definition is missing on some linux headers;
+   /* ODD: this definition is missing in some system headers;
       we should remove it when this bug is fixed */
    int pthread_mutexattr_setkind_np( pthread_mutexattr_t * attr, int kind );
    #endif

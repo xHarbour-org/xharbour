@@ -93,6 +93,7 @@ static PINLINE hb_compInlineNew( char * );                           /* creates 
 static void hb_compCheckDuplVars( PVAR pVars, char * szVarName );    /*checks for duplicate variables definitions */
 static int hb_compProcessRSPFile( char * );                          /* process response file */
 static int hb_compCompile( char * szPrg );
+static char * hb_compStartProcName( const char * szFileName );       /* returns the name of the starting procedure */
 
 static void hb_compOptimizeJumps( void );
 static void hb_compOptimizeFrames( PFUNCTION pFunc );
@@ -5806,6 +5807,30 @@ static void hb_compAddInitFunc( PFUNCTION pFunc )
    ++hb_comp_functions.iCount;
 }
 
+/* In C output the name becomes a part of identifier HB_FUN_<name>, so ASCII
+ * characters not accepted there are replaced by '_', e.g. my-file.prg => MY_FILE
+ * ('$' stays, C compilers accept it)
+ */
+static char * hb_compStartProcName( const char * szFileName )
+{
+   char * szName = hb_strupr( hb_strdup( szFileName ) );
+
+   if( hb_comp_iLanguage == LANG_C || hb_comp_iLanguage == LANG_OBJ_MODULE )
+   {
+      char * szPos;
+
+      for( szPos = szName; *szPos; szPos++ )
+      {
+         BYTE c = ( BYTE ) *szPos;
+
+         if( c < 0x80 && ! HB_ISALNUM( c ) && c != '_' && c != '$' )
+            *szPos = '_';
+      }
+   }
+
+   return szName;
+}
+
 static int hb_compCompile( char * szPrg )
 {
    int         iStatus = EXIT_SUCCESS;
@@ -5974,7 +5999,7 @@ static int hb_compCompile( char * szPrg )
 
             /* Generate the starting procedure frame */
             if( hb_comp_bStartProc )
-               hb_compFunctionAdd( hb_compIdentifierNew( hb_strupr( hb_strdup( hb_comp_pFileName->szName ) ), FALSE ), HB_FS_PUBLIC, FUN_PROCEDURE );
+               hb_compFunctionAdd( hb_compIdentifierNew( hb_compStartProcName( hb_comp_pFileName->szName ), FALSE ), HB_FS_PUBLIC, FUN_PROCEDURE );
             else
                /* Don't pass the name of module if the code for starting procedure
                 * will be not generated. The name cannot be placed as first symbol
@@ -6609,7 +6634,7 @@ static int hb_compAutoOpen( char * szPrg, BOOL * pbSkipGen )
 
             /* Generate the starting procedure frame */
             if( hb_comp_bStartProc )
-               hb_compFunctionAdd( hb_compIdentifierNew( hb_strupr( hb_strdup( hb_comp_pFileName->szName ) ), FALSE ), HB_FS_PUBLIC, FUN_PROCEDURE );
+               hb_compFunctionAdd( hb_compIdentifierNew( hb_compStartProcName( hb_comp_pFileName->szName ), FALSE ), HB_FS_PUBLIC, FUN_PROCEDURE );
 
             {
                int   i  = hb_comp_iExitLevel;

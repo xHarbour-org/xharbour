@@ -8,6 +8,21 @@
    2002-12-01 23:12 UTC+0100 Foo Bar <foo.bar@foobar.org>
 */
 
+2026-12-27 13:19 UTC+0100 marwin1991 <marwin1991@users.noreply.github.com>
+  * bin/hb-func.sh
+    ! xhbmk/xhblnk: link gpm also when only GTTRM uses it,
+      fixes "undefined reference to Gpm_Open" with -static and -fullstatic
+  * include/thread.h
+    ! use pthread_mutexattr_settype() on Linux, fixes linking of MT programs:
+      "undefined reference to pthread_mutexattr_setkind_np"
+  * source/compiler/harbour.c
+    ! in C output replace characters not allowed in C identifiers by '_'
+      in the name of the starting procedure, fixes compilation of files
+      like hello1.0.prg
+  * debian/harb.sh
+    ! use usr/lib64/xharbour if usr/lib/xharbour does not exist,
+      buildxbuilder.sh installs the libraries there on 64 bit systems
+
 2026-12-27 10:43 UTC+0100 Enrico Maria Giordano <e.m.giordano@emagsoftware.it>
   * source/rdd/dbf1.c
   * source/rdd/hbsix/sxcrypt.c

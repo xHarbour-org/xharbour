@@ -400,6 +400,9 @@ if [ -f "\${HB_LIB_INSTALL}/libgtcrs.a" ]; then
     SYSTEM_LIBS="-l${HB_CRS_LIB:-ncurses} \${SYSTEM_LIBS}"
     [ "\${HB_GPM_MOUSE}" = "yes" ] && HB_GPM_LIB="gpm"
 fi
+if [ -f "\${HB_LIB_INSTALL}/libgttrm.a" ]; then
+    [ "\${HB_GPM_MOUSE}" = "yes" ] && HB_GPM_LIB="gpm"
+fi
 if [ "\${HB_WITHOUT_X11}" != "yes" ]; then
     if [ -f "\${HB_LIB_INSTALL}/libgtxvt.a" ] || [ -f "\${HB_LIB_INSTALL}/libgtxwc.a" ]; then
         [ -d "/usr/X11R6/lib64" ] && SYSTEM_LIBS="\${SYSTEM_LIBS} -L/usr/X11R6/lib64"
