@@ -8,6 +8,12 @@
    2002-12-01 23:12 UTC+0100 Foo Bar <foo.bar@foobar.org>
 */
 
+2026-12-27 22:18 UTC+0100 Enrico Maria Giordano <e.m.giordano@emagsoftware.it>
+  * source/rdd/dbf1.c
+  * source/rdd/hbsix/sxcrypt.c
+  * include/hbsxfunc.h
+    ! enabled SIX encryption for DBFCDX tables with MEMO and special fields.
+
 2026-12-23 10:00 UTC+0100 Gianfranco Costamagna <locutusofborg@debian.org>
   * include/hbapifs.h
   * src/rdd/wacore.c
@@ -16,7 +22,7 @@
     * Removed old HB_USE_BSDLOCKS implementation, now broken on Linux too Closes:
       https://github.com/harbour/core/issues/388 issue: #338
 
-2026-12-08 10:00 UTC+0200 Valerio Messina <efa@iol.it>
+2026-12-08 10:00 UTC+0100 Valerio Messina <efa@iol.it>
   Fix for Debian packaging
   * make_deb13.sh
     ! libncurses5 ==> libncurses6:amd64
@@ -48,7 +54,7 @@
   * make_mingw64.sh
     ! made executable
 
-2026-11-22 23:30 UTC+0200 Valerio Messina <efa@iol.it>
+2026-11-22 23:30 UTC+0100 Valerio Messina <efa@iol.it>
   Let build xharbour as static library .a too:
   * bin/postinst.sh
     ! added static lib generation section
@@ -63,7 +69,7 @@
   * buildxbuilder.sh
     ! added env vars to set at end
 
-2026-11-11 09:02 UTC+0200 Valerio Messina <efa@iol.it>
+2026-11-11 09:02 UTC+0100 Valerio Messina <efa@iol.it>
   Let build RTL libraries on Linux:
   * source/rtl/zlib/gzlib.c
     ! added missing #include <unistd.h> on linux
