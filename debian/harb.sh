@@ -1,13 +1,13 @@
 #!/bin/bash
 # Copyright 2026 Valerio Messina
-# harb.sh v2026/12/08 script to build a single PRG file with xharbour
+# harb.sh v2026/12/27 script to build a single PRG file with xharbour
 # this script is part of xharbour
 # xharbour is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License ver 2
 # 
 # Syntax: $ harb.sh <source[.PRG]>
 
-ver="2026/12/08"
+ver="2026/12/27"
 HBver=1.3.2
 echo "harb.sh v$ver build a single PRG file with xharbour v$HBver"
 
@@ -47,6 +47,9 @@ fi
 export HB_BIN_INSTALL=$HB_INSTALL_PREFIX/usr/bin
 export HB_INC_INSTALL=$HB_INSTALL_PREFIX/usr/include/xharbour
 export HB_LIB_INSTALL=$HB_INSTALL_PREFIX/usr/lib/xharbour
+if (! test -d "$HB_LIB_INSTALL" && test -d "$HB_INSTALL_PREFIX/usr/lib64/xharbour") then # installed by buildxbuilder.sh
+   export HB_LIB_INSTALL=$HB_INSTALL_PREFIX/usr/lib64/xharbour
+fi
 export PATH="$PATH:$HB_BIN_INSTALL"   # needed by hbmake
 export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$HB_LIB_INSTALL"   # needed by hbmake
 
