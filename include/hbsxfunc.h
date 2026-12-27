@@ -67,6 +67,8 @@ LONG hb_sxPtoD( const char * pDate );
 
 void hb_sxEnCrypt( const char * pSrc, char * pDst, const char * pKeyVal, ULONG ulLen );
 void hb_sxDeCrypt( const char * pSrc, char * pDst, const char * pKeyVal, ULONG ulLen );
+void hb_sxEnCryptMask( const char * pSrc, char * pDst, const char * pKeyVal, const BYTE * pMask, ULONG ulLen );
+void hb_sxDeCryptMask( const char * pSrc, char * pDst, const char * pKeyVal, const BYTE * pMask, ULONG ulLen );
 
 BOOL hb_LZSSxDecompressMem( const char * pSrcBuf, ULONG ulSrcLen, char * pDstBuf, ULONG ulDstLen );
 BOOL hb_LZSSxCompressMem( const char * pSrcBuf, ULONG ulSrcLen, char * pDstBuf, ULONG ulDstLen, ULONG * pulSize );

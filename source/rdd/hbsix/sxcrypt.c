@@ -132,6 +132,80 @@ void hb_sxDeCrypt( const char * pSrc, char * pDst, const char * pKeyVal, ULONG u
    }
 }
 
+/*
+ * Encrypt data using a byte mask.
+ * Bytes with a zero mask are copied unchanged.
+ * The SIX sequence advances for every byte.
+ */
+void hb_sxEnCryptMask( const char * pSrc, char * pDst,
+                       const char * pKeyVal, const BYTE * pMask,
+                       ULONG ulLen )
+{
+   UINT32 ulSeed;
+   UINT16 uiKey;
+   UCHAR  ucChar, ucShft;
+   ULONG  ul;
+   int    i;
+
+   ulSeed = hb_sxInitSeed( pKeyVal, &uiKey );
+
+   for( ul = 0, i = 0; ul < ulLen; ul++ )
+   {
+      ucChar = ( UCHAR ) pSrc[ ul ];
+
+      if( pMask[ ul ] )
+      {
+         ucShft     = ( UCHAR ) ( uiKey & 0x07 );
+         pDst[ ul ] = ( ( ucChar >> ucShft ) +
+                        ( ucChar << ( 8 - ucShft ) ) +
+                        ( uiKey & 0xFF ) );
+      }
+      else
+         pDst[ ul ] = pSrc[ ul ];
+
+      ulSeed = hb_sxNextSeed( ulSeed, &pKeyVal[ i ], &uiKey );
+
+      if( ++i == 7 )
+         i = 0;
+   }
+}
+
+/*
+ * Decrypt data using a byte mask.
+ * Bytes with a zero mask are copied unchanged.
+ * The SIX sequence advances for every byte.
+ */
+void hb_sxDeCryptMask( const char * pSrc, char * pDst,
+                       const char * pKeyVal, const BYTE * pMask,
+                       ULONG ulLen )
+{
+   UINT32 ulSeed;
+   UINT16 uiKey;
+   UCHAR  ucChar, ucShft;
+   ULONG  ul;
+   int    i;
+
+   ulSeed = hb_sxInitSeed( pKeyVal, &uiKey );
+
+   for( ul = 0, i = 0; ul < ulLen; ul++ )
+   {
+      if( pMask[ ul ] )
+      {
+         ucChar     = ( UCHAR ) pSrc[ ul ] - ( uiKey & 0xFF );
+         ucShft     = ( UCHAR ) ( uiKey & 0x07 );
+         pDst[ ul ] = ( char ) ( ( ucChar << ucShft ) +
+                                 ( ucChar >> ( 8 - ucShft ) ) );
+      }
+      else
+         pDst[ ul ] = pSrc[ ul ];
+
+      ulSeed = hb_sxNextSeed( ulSeed, &pKeyVal[ i ], &uiKey );
+
+      if( ++i == 7 )
+         i = 0;
+   }
+}
+
 static BOOL _hb_sxGetKey( PHB_ITEM pKeyItem, char * pKeyVal )
 {
    BOOL     fResult = FALSE;
