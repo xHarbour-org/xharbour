@@ -8,11 +8,11 @@
    2002-12-01 23:12 UTC+0100 Foo Bar <foo.bar@foobar.org>
 */
 
-2026-12-27 22:18 UTC+0100 Enrico Maria Giordano <e.m.giordano@emagsoftware.it>
+2026-12-27 10:43 UTC+0100 Enrico Maria Giordano <e.m.giordano@emagsoftware.it>
   * source/rdd/dbf1.c
   * source/rdd/hbsix/sxcrypt.c
   * include/hbsxfunc.h
-    ! enabled SIX encryption for DBFCDX tables with MEMO and special fields.
+    ! enabled SIX encryption of regular fields in DBFCDX tables containing MEMO and special fields
 
 2026-12-23 10:00 UTC+0100 Gianfranco Costamagna <locutusofborg@debian.org>
   * include/hbapifs.h
