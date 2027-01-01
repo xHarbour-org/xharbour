@@ -54,16 +54,21 @@
 
 BOOL hb_dbQSortInit( LPDBQUICKSORT pQuickSort, LPDBSORTINFO pSortInfo, USHORT uiRecordLen )
 {
+   ULONG uiSortRecordLen;
+
    /* Create temp file */
    pQuickSort->hFile = hb_fsCreateTemp( NULL, NULL, FC_NORMAL, pQuickSort->szTempName );
    if( pQuickSort->hFile == FS_ERROR )
       return FALSE;
 
+   /* Calculate extended record length */
+   uiSortRecordLen = ( ULONG ) uiRecordLen + sizeof( ULONG );
+
    /* Alloc buffers */
-   pQuickSort->uiMaxRecords   = ( USHORT ) ( USHRT_MAX / uiRecordLen );
-   pQuickSort->pBuffer        = ( BYTE * ) hb_xgrab( pQuickSort->uiMaxRecords * uiRecordLen );
-   pQuickSort->pSwapBufferA   = ( BYTE * ) hb_xgrab( uiRecordLen );
-   pQuickSort->pSwapBufferB   = ( BYTE * ) hb_xgrab( uiRecordLen );
+   pQuickSort->uiMaxRecords   = ( USHORT ) ( USHRT_MAX / uiSortRecordLen );
+   pQuickSort->pBuffer        = ( BYTE * ) hb_xgrab( pQuickSort->uiMaxRecords * uiSortRecordLen );
+   pQuickSort->pSwapBufferA   = ( BYTE * ) hb_xgrab( uiSortRecordLen );
+   pQuickSort->pSwapBufferB   = ( BYTE * ) hb_xgrab( uiSortRecordLen );
    pQuickSort->pCmpBufferA    = ( BYTE * ) hb_xgrab( uiRecordLen );
    pQuickSort->pCmpBufferB    = ( BYTE * ) hb_xgrab( uiRecordLen );
 
@@ -92,7 +97,7 @@ BOOL hb_dbQSortAdvance( LPDBQUICKSORT pQuickSort, USHORT uiCount )
    USHORT uiSize;
 
    /* Write chunk */
-   uiSize = uiCount * pQuickSort->uiRecordLen;
+   uiSize = ( USHORT ) ( uiCount * ( ( ULONG ) pQuickSort->uiRecordLen + sizeof( ULONG ) ) );
    return hb_fsWrite( pQuickSort->hFile, pQuickSort->pBuffer, uiSize ) == uiSize;
 }
 
@@ -103,14 +108,16 @@ static BOOL hb_dbQSortIsLess( LPDBQUICKSORT pQuickSort, ULONG ulRecNo1, ULONG ul
    LPFIELD  pField;
    BOOL     bAscending, bIgnoreCase;
    int      iResult;
+   ULONG    ulRecordLen;
 
    pArea = ( DBFAREAP ) pQuickSort->pSortInfo->dbtri.lpaSource;
+   ulRecordLen = ( ULONG ) pQuickSort->uiRecordLen + sizeof( ULONG );
 
    /* Read records */
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, pQuickSort->uiRecordLen );
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferB, pQuickSort->uiRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, ( USHORT ) ulRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferB, ( USHORT ) ulRecordLen );
 
    /* Compare fields */
    for( uiCount = 0; uiCount < pQuickSort->pSortInfo->uiItemCount; uiCount++ )
@@ -170,15 +177,17 @@ static BOOL hb_dbQSortIsLess( LPDBQUICKSORT pQuickSort, ULONG ulRecNo1, ULONG ul
 
 static void hb_dbQSortSwap( LPDBQUICKSORT pQuickSort, ULONG ulRecNo1, ULONG ulRecNo2 )
 {
+   ULONG ulRecordLen = ( ULONG ) pQuickSort->uiRecordLen + sizeof( ULONG );
+
    /* Swap records */
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, pQuickSort->uiRecordLen );
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferB, pQuickSort->uiRecordLen );
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsWrite( pQuickSort->hFile, pQuickSort->pSwapBufferB, pQuickSort->uiRecordLen );
-   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * pQuickSort->uiRecordLen, FS_SET );
-   hb_fsWrite( pQuickSort->hFile, pQuickSort->pSwapBufferA, pQuickSort->uiRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, ( USHORT ) ulRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferB, ( USHORT ) ulRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo1 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsWrite( pQuickSort->hFile, pQuickSort->pSwapBufferB, ( USHORT ) ulRecordLen );
+   hb_fsSeek( pQuickSort->hFile, ( ulRecNo2 - 1 ) * ulRecordLen, FS_SET );
+   hb_fsWrite( pQuickSort->hFile, pQuickSort->pSwapBufferA, ( USHORT ) ulRecordLen );
 }
 
 static void hb_dbQSortDo( LPDBQUICKSORT pQuickSort, ULONG ulFirst, ULONG ulLast )
@@ -222,35 +231,35 @@ static void hb_dbQSortDo( LPDBQUICKSORT pQuickSort, ULONG ulFirst, ULONG ulLast 
       hb_dbQSortDo( pQuickSort, ulLeft, ulLast );
 }
 
+
 void hb_dbQSortComplete( LPDBQUICKSORT pQuickSort )
 {
    ULONG ulRecCount;
+   ULONG ulRecordLen;
+   ULONG ulSourceRecNo;
    AREAP pArea;
+   LPDBSORTINFO pSortInfo;
 
-   ulRecCount = hb_fsSeek( pQuickSort->hFile, 0, FS_END ) / pQuickSort->uiRecordLen;
+   ulRecordLen = ( ULONG ) pQuickSort->uiRecordLen + sizeof( ULONG );
+
+   ulRecCount = hb_fsSeek( pQuickSort->hFile, 0, FS_END ) / ulRecordLen;
    if( ulRecCount >= 1 )
    {
       hb_dbQSortDo( pQuickSort, 1, ulRecCount );
-      pArea = pQuickSort->pSortInfo->dbtri.lpaDest;
+      pSortInfo = pQuickSort->pSortInfo;
+      pArea = pSortInfo->dbtri.lpaSource;
       hb_fsSeek( pQuickSort->hFile, 0, FS_SET );
       while( ulRecCount-- > 0 )
       {
          /* Read sorted record */
-         hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, pQuickSort->uiRecordLen );
+         hb_fsRead( pQuickSort->hFile, pQuickSort->pSwapBufferA, ( USHORT ) ulRecordLen );
 
-         /* Remove deleted flag */
-         pQuickSort->pSwapBufferA[ 0 ] = ' ';
+         /* Get original record number */
+         HB_MEMCPY( &ulSourceRecNo, pQuickSort->pSwapBufferA + pQuickSort->uiRecordLen, sizeof( ULONG ) );
 
-#ifndef HB_CDP_SUPPORT_OFF
-         if( pArea->cdPage != hb_cdppage() )
-         {
-            hb_dbfTranslateRec( ( DBFAREAP ) pArea, ( BYTE * ) pQuickSort->pSwapBufferA, hb_cdppage(), pArea->cdPage );
-         }
-#endif
-
-         /* Append a new record and copy data */
-         if( SELF_APPEND( pArea, TRUE ) == HB_FAILURE ||
-             SELF_PUTREC( pArea, pQuickSort->pSwapBufferA ) == HB_FAILURE )
+         /* Position source record */
+         if( SELF_GOTO( pArea, ulSourceRecNo ) != HB_SUCCESS ||
+             SELF_TRANSREC( pArea, &pSortInfo->dbtri ) != HB_SUCCESS )
             break;
       }
    }
