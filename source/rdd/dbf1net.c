@@ -584,7 +584,7 @@ static BOOL hb_dbfPasswordSet( DBFAREAP pArea, PHB_ITEM pPasswd, BOOL fRaw )
 
    ulLen = ( ULONG ) hb_itemGetCLen( pPasswd );
 
-   fSet  = ! pArea->fHasMemo && HB_IS_STRING( pPasswd ) && ( ! fRaw || ulLen == 8 );
+   fSet = HB_IS_STRING( pPasswd ) && ( ! fRaw || ulLen == 8 );
    if( fSet )
    {
       ulLen = ( ULONG ) hb_itemGetCLen( pPasswd );
@@ -648,7 +648,7 @@ static void hb_dbfTableCrypt( DBFAREAP pArea, PHB_ITEM pPasswd, BOOL fEncrypt )
    HB_TRACE( HB_TR_DEBUG, ( "hb_dbfTableCrypt(%p,%p,%d)", pArea, pPasswd, fEncrypt ) );
 
    if( ! pArea->fReadonly && ! pArea->fShared &&
-       fEncrypt ? ! pArea->fTableEncrypted && ! pArea->fHasMemo :
+       fEncrypt ? ! pArea->fTableEncrypted :
        pArea->fTableEncrypted )
    {
       ULONG ulRecords, ulRecNo;
@@ -1509,6 +1509,65 @@ static HB_ERRCODE hb_dbfFlush( DBFAREAP pArea )
 }
 
 /*
+ * Create encryption mask for current record
+ */
+static BYTE * hb_dbfCryptMask( DBFAREAP pArea )
+{
+   BYTE * pMask;
+   ULONG  ulMaskLen, ulOffset, ulFieldLen;
+   USHORT uiField;
+   LPFIELD pField;
+   BOOL   fMemo;
+
+   ulMaskLen = pArea->uiRecordLen - 1;
+
+   if( ulMaskLen == 0 )
+      return NULL;
+
+   pMask = ( BYTE * ) hb_xgrab( ulMaskLen );
+   memset( pMask, 1, ulMaskLen );
+
+   for( uiField = 0; uiField < pArea->area.uiFieldCount; ++uiField )
+   {
+      pField = pArea->area.lpFields + uiField;
+
+      fMemo = pField->uiType == HB_FT_MEMO ||
+              pField->uiType == HB_FT_BINARY ||
+              pField->uiType == HB_FT_BLOB;
+
+#ifdef HB_COMPAT_FOXPRO
+      fMemo = fMemo ||
+              pField->uiType == HB_FT_PICTURE ||
+              pField->uiType == HB_FT_OLE;
+#endif
+
+      if( pField->uiType == HB_FT_ANY && pField->uiLen >= 6 )
+         fMemo = TRUE;
+
+      if( fMemo )
+      {
+         ulOffset = pArea->pFieldOffset[ uiField ];
+
+         if( ulOffset > 0 )
+         {
+            --ulOffset;
+            ulFieldLen = pField->uiLen;
+
+            if( ulOffset < ulMaskLen )
+            {
+               if( ulFieldLen > ulMaskLen - ulOffset )
+                  ulFieldLen = ulMaskLen - ulOffset;
+
+               memset( pMask + ulOffset, 0, ulFieldLen );
+            }
+         }
+      }
+   }
+
+   return pMask;
+}
+
+/*
  * Retrieve current record buffer
  */
 static HB_ERRCODE hb_dbfGetRec( DBFAREAP pArea, BYTE ** pBuffer )
@@ -1529,11 +1588,29 @@ static HB_ERRCODE hb_dbfGetRec( DBFAREAP pArea, BYTE ** pBuffer )
       {
          pArea->fEncrypted    = TRUE;
          pArea->pRecord[ 0 ]  = pArea->pRecord[ 0 ] == 'D' ? '*' : ' ';
+
          if( pArea->pCryptKey && pArea->bCryptType == DB_CRYPT_SIX )
          {
-            hb_sxDeCrypt( ( const char * ) pArea->pRecord + 1,
-                          ( char * ) pArea->pRecord + 1,
-                          pArea->pCryptKey, pArea->uiRecordLen - 1 );
+            if( pArea->fHasMemo )
+            {
+               BYTE * pMask = hb_dbfCryptMask( pArea );
+
+               if( pMask != NULL )
+               {
+                  hb_sxDeCryptMask( ( const char * ) pArea->pRecord + 1,
+                                    ( char * ) pArea->pRecord + 1,
+                                    pArea->pCryptKey, pMask,
+                                    pArea->uiRecordLen - 1 );
+
+                  hb_xfree( pMask );
+               }
+            }
+            else
+            {
+               hb_sxDeCrypt( ( const char * ) pArea->pRecord + 1,
+                             ( char * ) pArea->pRecord + 1,
+                             pArea->pCryptKey, pArea->uiRecordLen - 1 );
+            }
          }
       }
       else
@@ -1895,8 +1972,7 @@ static HB_ERRCODE hb_dbfPutRec( DBFAREAP pArea, const BYTE * pBuffer )
        */
       if( pArea->pRecord[ 0 ] == 'D' || pArea->pRecord[ 0 ] == 'E' )
       {
-         if( ! pArea->fHasMemo )
-            pArea->fEncrypted = TRUE;
+         pArea->fEncrypted = TRUE;
          pArea->pRecord[ 0 ] = pArea->pRecord[ 0 ] == 'D' ? '*' : ' ';
       }
 
@@ -1905,21 +1981,40 @@ static HB_ERRCODE hb_dbfPutRec( DBFAREAP pArea, const BYTE * pBuffer )
    else /* if( pArea->fRecordChanged ) */
    {
       BYTE *   pRecord = pArea->pRecord;
+      BYTE *   pMask;
       USHORT   uiWritten;
 
       if( pArea->pCryptKey )
       {
          /* This enables record encryption in update operation */
-         if( pArea->bCryptType == DB_CRYPT_SIX && ! pArea->fHasMemo )
+         if( pArea->bCryptType == DB_CRYPT_SIX )
             pArea->fEncrypted = TRUE;
 
          if( pArea->bCryptType == DB_CRYPT_SIX && pArea->fEncrypted )
          {
             pRecord        = ( BYTE * ) hb_xgrab( pArea->uiRecordLen );
             pRecord[ 0 ]   = pArea->fDeleted ? 'D' : 'E';
-            hb_sxEnCrypt( ( const char * ) pArea->pRecord + 1,
-                          ( char * ) pRecord + 1,
-                          pArea->pCryptKey, pArea->uiRecordLen - 1 );
+
+            if( pArea->fHasMemo )
+            {
+               pMask = hb_dbfCryptMask( pArea );
+
+               if( pMask != NULL )
+               {
+                  hb_sxEnCryptMask( ( const char * ) pArea->pRecord + 1,
+                                    ( char * ) pRecord + 1,
+                                    pArea->pCryptKey, pMask,
+                                    pArea->uiRecordLen - 1 );
+
+                  hb_xfree( pMask );
+               }
+            }
+            else
+            {
+               hb_sxEnCrypt( ( const char * ) pArea->pRecord + 1,
+                             ( char * ) pRecord + 1,
+                             pArea->pCryptKey, pArea->uiRecordLen - 1 );
+            }
          }
       }
 
@@ -4140,12 +4235,15 @@ static HB_ERRCODE hb_dbfPack( DBFAREAP pArea )
    return SELF_GOTO( ( AREAP ) pArea, 1 );
 }
 
+
 /*
  * Physically reorder a database.
  */
 static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
 {
    ULONG       ulRecNo;
+   ULONG       ulSourceRecNo;
+   ULONG       ulSortRecordLen;
    USHORT      uiCount;
    BOOL        bMoreRecords, bLimited, bValidRecord;
    HB_ERRCODE  errCode;
@@ -4159,6 +4257,8 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
 
    if( ! hb_dbQSortInit( &dbQuickSort, pSortInfo, pArea->uiRecordLen ) )
       return HB_FAILURE;
+
+   ulSortRecordLen = ( ULONG ) pArea->uiRecordLen + sizeof( ULONG );
 
    errCode  = HB_SUCCESS;
    uiCount  = 0;
@@ -4229,6 +4329,13 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
             return HB_FAILURE;
          }
 
+         /* Get original record number */
+         if( SELF_RECNO( ( AREAP ) pArea, &ulSourceRecNo ) != HB_SUCCESS )
+         {
+            hb_dbQSortExit( &dbQuickSort );
+            return HB_FAILURE;
+         }
+
          /* Copy data */
          HB_MEMCPY( pBuffer, pArea->pRecord, pArea->uiRecordLen );
 #ifndef HB_CDP_SUPPORT_OFF
@@ -4237,7 +4344,8 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
             hb_dbfTranslateRec( pArea, pBuffer, pArea->area.cdPage, hb_cdppage() );
          }
 #endif
-         pBuffer += pArea->uiRecordLen;
+         HB_MEMCPY( pBuffer + pArea->uiRecordLen, &ulSourceRecNo, sizeof( ULONG ) );
+         pBuffer += ulSortRecordLen;
          uiCount++;
       }
 

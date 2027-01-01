@@ -8,6 +8,14 @@
    2002-12-01 23:12 UTC+0100 Foo Bar <foo.bar@foobar.org>
 */
 
+2027-01-01 09:53 UTC+0100 Enrico Maria Giordano <e.m.giordano@emagsoftware.it>
+  * source/rdd/dbf1.c
+  * source/rdd/dbf1net.c
+  * source/rdd/hbdbsort.c
+    ! fixed DBSORT() to correctly preserve MEMO fields when sorting DBF tables
+  * include\hbver.ch
+    * bumped to 2027
+
 2026-12-27 13:19 UTC+0100 marwin1991 <marwin1991@users.noreply.github.com>
   * bin/hb-func.sh
     ! xhbmk/xhblnk: link gpm also when only GTTRM uses it,

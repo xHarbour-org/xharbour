@@ -4537,9 +4537,14 @@ void hb_dbfTranslateRec( DBFAREAP pArea, BYTE * pBuffer, PHB_CODEPAGE cdp_src, P
 /*
  * Physically reorder a database.
  */
+/*
+ * Physically reorder a database.
+ */
 static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
 {
    ULONG       ulRecNo;
+   ULONG       ulSourceRecNo;
+   ULONG       ulSortRecordLen;
    USHORT      uiCount;
    BOOL        bMoreRecords, bLimited, bValidRecord;
    HB_ERRCODE  errCode;
@@ -4553,6 +4558,8 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
 
    if( ! hb_dbQSortInit( &dbQuickSort, pSortInfo, pArea->uiRecordLen ) )
       return HB_FAILURE;
+
+   ulSortRecordLen = ( ULONG ) pArea->uiRecordLen + sizeof( ULONG );
 
    errCode  = HB_SUCCESS;
    uiCount  = 0;
@@ -4623,6 +4630,13 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
             return HB_FAILURE;
          }
 
+         /* Get original record number */
+         if( SELF_RECNO( &pArea->area, &ulSourceRecNo ) != HB_SUCCESS )
+         {
+            hb_dbQSortExit( &dbQuickSort );
+            return HB_FAILURE;
+         }
+
          /* Copy data */
          HB_MEMCPY( pBuffer, pArea->pRecord, pArea->uiRecordLen );
 #ifndef HB_CDP_SUPPORT_OFF
@@ -4631,7 +4645,8 @@ static HB_ERRCODE hb_dbfSort( DBFAREAP pArea, LPDBSORTINFO pSortInfo )
             hb_dbfTranslateRec( pArea, pBuffer, pArea->area.cdPage, hb_cdppage() );
          }
 #endif
-         pBuffer += pArea->uiRecordLen;
+         HB_MEMCPY( pBuffer + pArea->uiRecordLen, &ulSourceRecNo, sizeof( ULONG ) );
+         pBuffer += ulSortRecordLen;
          uiCount++;
       }
 
